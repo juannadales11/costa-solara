@@ -33,9 +33,7 @@ Las partidas se guardan en IndexedDB y se conservan en el perfil local del naveg
 
 ## Licencias
 
-Three.js 0.170.0 se incluye en `vendor/three/` bajo la licencia indicada en `vendor/three/LICENSE`. Las texturas y el HDRI incluidos están identificados en `ASSET_SOURCES.txt`.
-
-El proyecto todavia no tiene una licencia global elegida. Las licencias de los recursos de terceros no sustituyen la licencia del codigo del juego. Consulta [ASSET_SOURCES.txt](ASSET_SOURCES.txt) antes de redistribuir o sustituir recursos.
+El codigo original del proyecto se publica bajo MIT (consulta [LICENSE](LICENSE)). Three.js 0.170.0 se incluye bajo su licencia en `vendor/three/LICENSE`. Los recursos de terceros conservan sus propias licencias, documentadas en [ASSET_SOURCES.txt](ASSET_SOURCES.txt).
 
 ## Colaborar en GitHub
 
@@ -50,4 +48,4 @@ python3 scripts/check_project.py
 
 Consulta [CONTRIBUTING.md](CONTRIBUTING.md) para el flujo de ramas, revisiones y aportacion de recursos. Las solicitudes de cambio pasan por GitHub Actions y comprueban la sintaxis JavaScript/Python y la integridad de los recursos principales. No se requiere Git LFS para los archivos actuales.
 
-La licencia global y la visibilidad del repositorio deben decidirse antes de publicarlo. No subas claves, archivos `.env`, partidas locales ni perfiles del navegador.
+La visibilidad acordada para el repositorio es privada. No subas claves, archivos `.env`, partidas locales ni perfiles del navegador.

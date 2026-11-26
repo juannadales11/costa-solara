@@ -46,4 +46,4 @@ Para el equipo que administre el repositorio:
 - Requiere pull request, CI verde y al menos una revision antes de integrar.
 - Desactiva los force-push en `main`.
 - Habilita Issues y usa etiquetas como `bug`, `enhancement`, `assets`, `performance` y `documentation`.
-- Da a cada companero el menor nivel de acceso que necesite; no publiques el repositorio hasta decidir su visibilidad y la licencia del proyecto.
+- Da a cada companero el menor nivel de acceso que necesite y conserva la visibilidad privada acordada. La licencia MIT del codigo no reemplaza las licencias independientes de los recursos.

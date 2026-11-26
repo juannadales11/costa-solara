@@ -7,7 +7,7 @@ Fase 1: escena inicial de una calle implementada con texturas PBR 2K, HDRI diurn
 
 Pendiente: comprobacion visual en Firefox con WebGL disponible. El protagonista y los coches siguen siendo modelos procedurales originales; no se ha integrado un FBX de Mixamo ni un coche externo.
 
-Preparacion de colaboracion: se anadieron pautas de contribucion, plantillas de Issues/PR, GitHub Actions y `scripts/check_project.py`. El repositorio remoto, su visibilidad y la licencia global del proyecto quedan pendientes de decision del propietario.
+Preparacion de colaboracion: se anadieron pautas de contribucion, plantillas de Issues/PR, GitHub Actions y `scripts/check_project.py`. El repositorio local esta en `main`; la licencia MIT del codigo original y la visibilidad privada estan decididas. El remoto esta pendiente del identificador exacto de la cuenta u organizacion.
 
 ## Tecnologia detectada
 
