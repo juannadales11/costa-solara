@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Launch Costa Solara locally, with no external network dependencies."""
+
+import functools
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parent
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, _format, *_args):
+        pass
+
+    def copyfile(self, source, outputfile):
+        try:
+            super().copyfile(source, outputfile)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+
+def main():
+    if hasattr(os, "geteuid") and os.geteuid() == 0:
+        raise SystemExit("No ejecutes Costa Solara como root. Escribe 'exit' y vuelve a abrirlo como usuario normal.")
+
+    if len(sys.argv) > 2 or (len(sys.argv) == 2 and sys.argv[1].lower() not in ("chromium", "firefox")):
+        raise SystemExit("Uso: ./ViceCity [chromium|firefox]")
+    navegador = sys.argv[1].lower() if len(sys.argv) == 2 else "chromium"
+    nombres = ("firefox",) if navegador == "firefox" else (
+        "chromium", "chromium-browser", "google-chrome", "google-chrome-stable"
+    )
+    browser = next((executable for name in nombres if (executable := shutil.which(name))), None)
+    if not browser:
+        nombre = "Firefox" if navegador == "firefox" else "Chromium o Chrome"
+        raise SystemExit(f"No se encontró {nombre}. Instálalo para ejecutar el juego.")
+
+    handler = functools.partial(QuietHandler, directory=str(ROOT))
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    server_thread = threading.Thread(target=server.serve_forever, daemon=True)
+    server_thread.start()
+    url = f"http://127.0.0.1:{server.server_port}/index.html"
+    process = None
+
+    try:
+        is_snap = (
+            browser.startswith("/snap/")
+            or "/snap/" in browser
+            or (navegador == "firefox" and Path("/snap/bin/firefox").exists())
+        )
+        if navegador == "firefox":
+            profile_root = Path.home() / "snap" / "firefox" / "common" if is_snap else Path.home() / ".local" / "share"
+            profile = profile_root / "vice-city-firefox"
+            argumentos = [browser, "--no-remote", "--profile", str(profile), "--new-window", url]
+        else:
+            profile_root = (
+                Path.home() / "snap" / "chromium" / "common"
+                if is_snap
+                else Path.home() / ".local" / "share"
+            )
+            profile = profile_root / "vice-city"
+            argumentos = [
+                browser,
+                f"--app={url}",
+                f"--user-data-dir={profile}",
+                "--no-first-run",
+                "--no-default-browser-check",
+                "--disable-background-networking",
+                "--disable-sync",
+            ]
+        profile.mkdir(parents=True, exist_ok=True)
+        process = subprocess.Popen(argumentos)
+        try:
+            print(f"Costa Solara está ejecutándose sin conexión: {url}", flush=True)
+            print(f"Cierra la ventana de {navegador.capitalize()} para salir.", flush=True)
+            exit_code = process.wait()
+            if exit_code:
+                raise RuntimeError(f"{navegador.capitalize()} terminó con código de error {exit_code}")
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                process.wait()
+    finally:
+        if process and process.poll() is None:
+            process.terminate()
+            process.wait()
+        server.shutdown()
+        server.server_close()
+
+
+if __name__ == "__main__":
+    def handle_stop(_signum, _frame):
+        raise KeyboardInterrupt
+
+    signal.signal(signal.SIGTERM, handle_stop)
+    try:
+        main()
+    except KeyboardInterrupt:
+        pass

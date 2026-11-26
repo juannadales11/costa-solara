@@ -1,0 +1,32 @@
+name: Proponer una mejora
+description: Propone una mejora concreta para el juego o el flujo de trabajo.
+title: "[Mejora]: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Que problema resolveria?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Solucion propuesta
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Como se comprobara?
+      description: Anota el resultado observable que definiria la mejora como completa.
+    validations:
+      required: true
+  - type: checkboxes
+    id: originality
+    attributes:
+      label: Alcance y originalidad
+      options:
+        - label: La propuesta no depende de marcas reales ni de contenido de otros juegos.
+          required: true

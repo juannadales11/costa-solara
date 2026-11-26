@@ -1,0 +1,39 @@
+name: Proponer un recurso
+description: Propone un modelo, textura, HDRI o sonido para el proyecto.
+title: "[Recurso]: "
+labels:
+  - assets
+body:
+  - type: input
+    id: asset
+    attributes:
+      label: Recurso y uso previsto
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Enlace a la fuente original
+    validations:
+      required: true
+  - type: input
+    id: creator
+    attributes:
+      label: Autor o editor
+      description: Escribe "no indicado" si la fuente no lo especifica.
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: Licencia y evidencia
+      description: Enlaza la licencia aplicable al archivo.
+    validations:
+      required: true
+  - type: textarea
+    id: technical
+    attributes:
+      label: Detalles tecnicos comprobados
+      description: Formato, dimensiones, tamano, poligonos y precio, si estan disponibles.
+    validations:
+      required: false

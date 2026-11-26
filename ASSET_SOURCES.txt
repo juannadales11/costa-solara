@@ -1,0 +1,29 @@
+Third-party assets used in the game
+
+Textures (2K JPG: color, OpenGL normal, roughness)
+- Asphalt 03 by Poly Haven: https://polyhaven.com/a/asphalt_03
+  Files: assets/pbr/asphalt-2k/{color,normalgl,roughness}.jpg (2K, 10.5 MiB total)
+- Concrete Pavement 03 by Poly Haven: https://polyhaven.com/a/concrete_pavement_03
+  Files: assets/pbr/concrete-2k/{color,normalgl,roughness}.jpg (2K, 9.5 MiB total)
+- WoodFloor048 by ambientCG: https://ambientcg.com/view?id=WoodFloor048
+  Files: assets/pbr/wood/{color,normalgl,roughness}.jpg (1K)
+
+Legacy 1K maps retained in assets/pbr/asphalt/ and assets/pbr/concrete/ (not loaded by the current scene)
+- Asphalt001 by ambientCG: https://ambientcg.com/view?id=Asphalt001
+- Concrete035 by ambientCG: https://ambientcg.com/view?id=Concrete035
+
+Environment map
+- Kloofendal 48d Partly Cloudy Pure Sky (2K HDR) by Poly Haven:
+  https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+  File: assets/hdri/kloofendal_2k.hdr (5.2 MiB)
+
+3D street furniture
+- Modular Street Seating by Poly Haven: https://polyhaven.com/a/modular_street_seating
+  Downloaded as a 2K glTF, optimized to assets/models/modular_street_seating.glb
+  The optimized GLB is 3.1 MiB, about 25,156 triangles, 16 meshes and 4 materials.
+  The asset page does not identify an individual author; publisher: Poly Haven.
+- GLB optimization: glTF Transform 3.10.1, quantized geometry and WebP textures.
+
+The Poly Haven assets are CC0: https://polyhaven.com/license
+The ambientCG assets are CC0 1.0 Universal:
+https://creativecommons.org/publicdomain/zero/1.0/
