@@ -960,6 +960,7 @@ body {
     <h2>PAUSA</h2>
     <div class="menu-opciones">
         <button id="btn-continuar" class="btn-neon">Continuar</button>
+        <button id="btn-calidad" class="btn-neon yellow">Gráficos: Alto · adaptativo</button>
         <button id="btn-guardar" class="btn-neon green">Guardar Partida</button>
         <button id="btn-salir-menu" class="btn-neon red">Salir al Menú</button>
     </div>
@@ -3347,11 +3348,20 @@ class Mundo {
 
     actualizarEtiquetaPerfil() {
         const etiqueta = document.getElementById('perfil-calidad');
+        const boton = document.getElementById('btn-calidad');
+        const nivel = this.nivelCalidad.charAt(0).toUpperCase() + this.nivelCalidad.slice(1);
+        const sufijo = this.perfilManual ? '' : ' · adaptativo';
         if (etiqueta) {
-            const sufijo = this.perfilManual ? '' : ' · adaptativo';
-            const nivel = this.nivelCalidad;
-            etiqueta.textContent = nivel.charAt(0).toUpperCase() + nivel.slice(1) + sufijo;
+            etiqueta.textContent = nivel + sufijo;
         }
+        if (boton) boton.textContent = `Gráficos: ${nivel}${sufijo}`;
+    }
+
+    ciclarPerfilGrafico() {
+        const perfiles = ['auto', 'bajo', 'medio', 'alto', 'ultra'];
+        const actual = this.perfilManual ? this.nivelCalidad : 'auto';
+        const indice = perfiles.indexOf(actual);
+        this.establecerPerfilGrafico(perfiles[(indice + 1) % perfiles.length]);
     }
 
     establecerPerfilGrafico(nivel) {
@@ -6317,6 +6327,7 @@ class Juego {
         document.getElementById('btn-volver-menu').onclick = () => this.ui.cambiarPantalla('menu-principal');
         
         document.getElementById('btn-continuar').onclick = () => this.ui.cambiarPantalla('hud-juego');
+        document.getElementById('btn-calidad').onclick = () => this.mundo.ciclarPerfilGrafico();
         document.getElementById('btn-guardar').onclick = () => this.guardarPartida();
         document.getElementById('btn-salir-menu').onclick = () => this.ui.cambiarPantalla('menu-principal');
         
@@ -6444,10 +6455,7 @@ class Juego {
                 Utils.mostrarMensaje(this.mundo.tormenta ? 'Tormenta acercándose' : 'Tormenta despejada', 'info');
             }
             if (e.code === 'KeyP' && this.estaJugando && !e.repeat) {
-                const perfiles = ['auto', 'bajo', 'medio', 'alto', 'ultra'];
-                const actual = this.mundo.perfilManual ? this.mundo.nivelCalidad : 'auto';
-                const indice = perfiles.indexOf(actual);
-                this.mundo.establecerPerfilGrafico(perfiles[(indice + 1) % perfiles.length]);
+                this.mundo.ciclarPerfilGrafico();
             }
             
             // Selección de armas con teclas 1-6

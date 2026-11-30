@@ -167,7 +167,7 @@ Pendiente:
 - La preferencia gráfica manual se persiste en `localStorage`; el modo automático se puede volver a activar.
 - El estado actual se muestra en el contador de calidad.
 - El lector rechaza valores de perfil desconocidos antes de aplicarlos.
+- Se puede recorrer los perfiles desde el menú de pausa o con `P`.
 
 Validación pendiente:
 - Prueba visual de los perfiles con WebGL habilitado.
-- Acceso a los perfiles desde un menú gráfico, además del atajo.

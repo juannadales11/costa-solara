@@ -133,6 +133,8 @@ def check_phase_one_contracts():
         ("establecerPerfilGrafico", "No se puede seleccionar un perfil gráfico"),
         ("localStorage.setItem(CLAVE_PREFERENCIA_GRAFICA", "No se persiste el perfil gráfico"),
         ("'auto', 'bajo', 'medio', 'alto', 'ultra'", "Falta el perfil adaptativo en el selector"),
+        ("id=\"btn-calidad\"", "No hay selector gráfico en el menú de pausa"),
+        ("ciclarPerfilGrafico", "No se puede recorrer el selector de perfiles"),
     )
     missing = [message for contract, message in required_contracts if contract not in stability_text]
     require(not missing, "Phase 1 contract failure: " + "; ".join(missing))
