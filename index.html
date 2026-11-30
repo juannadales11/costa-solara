@@ -1198,6 +1198,9 @@ import { Sky } from 'three/addons/objects/Sky.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { EventBus } from './src/core/EventBus.js';
+import { GameState } from './src/core/GameState.js';
+import { SaveSystem } from './src/systems/SaveSystem.js';
 
 const PERFIL_APU = Object.freeze({
     cpu: 'AMD Ryzen 3 PRO 4350G',
@@ -1250,97 +1253,6 @@ const Utils = {
         setTimeout(() => msg.remove(), 3500);
     }
 };
-
-class EventBus {
-    constructor() {
-        this.listeners = new Map();
-    }
-
-    on(eventName, listener) {
-        if (typeof listener !== 'function') {
-            throw new TypeError('Event listener must be a function');
-        }
-
-        if (!this.listeners.has(eventName)) this.listeners.set(eventName, new Set());
-        this.listeners.get(eventName).add(listener);
-        return () => this.off(eventName, listener);
-    }
-
-    once(eventName, listener) {
-        const unsubscribe = this.on(eventName, (payload) => {
-            unsubscribe();
-            listener(payload);
-        });
-        return unsubscribe;
-    }
-
-    off(eventName, listener) {
-        const listeners = this.listeners.get(eventName);
-        if (!listeners) return;
-        listeners.delete(listener);
-        if (listeners.size === 0) this.listeners.delete(eventName);
-    }
-
-    emit(eventName, payload) {
-        const listeners = this.listeners.get(eventName);
-        if (!listeners) return;
-        for (const listener of [...listeners]) listener(payload);
-    }
-}
-
-class GameState {
-    constructor(initialState, events) {
-        return new Proxy({ ...initialState }, {
-            set(target, key, value) {
-                const previous = target[key];
-                if (Object.is(previous, value)) return true;
-
-                Reflect.set(target, key, value);
-                events.emit('state:changed', { key, value, previous });
-                return true;
-            }
-        });
-    }
-
-    static snapshot(state) {
-        return { ...state };
-    }
-
-    static normalizarPartida(datos, idFallback) {
-        if (!datos || typeof datos !== 'object' || Array.isArray(datos)) return null;
-
-        const enteroSeguro = (valor, defecto, minimo, maximo) =>
-            Number.isSafeInteger(valor) ? THREE.MathUtils.clamp(valor, minimo, maximo) : defecto;
-        const numeroFinito = (valor, defecto, minimo, maximo) =>
-            Number.isFinite(valor) ? THREE.MathUtils.clamp(valor, minimo, maximo) : defecto;
-        const posicion = datos.posicion && typeof datos.posicion === 'object'
-            ? datos.posicion
-            : null;
-
-        return {
-            ...datos,
-            dinero: enteroSeguro(datos.dinero, 1500, 0, 999999999),
-            vida: enteroSeguro(datos.vida, 100, 0, 100),
-            armadura: enteroSeguro(datos.armadura, 0, 0, 100),
-            energia: enteroSeguro(datos.energia, 100, 0, 100),
-            propiedades: Array.isArray(datos.propiedades) ? datos.propiedades : [],
-            ropaComprada: Array.isArray(datos.ropaComprada) ? datos.ropaComprada : [],
-            coleccionJuegos: Array.isArray(datos.coleccionJuegos) ? datos.coleccionJuegos : [],
-            equipamiento: Array.isArray(datos.equipamiento) ? datos.equipamiento : [],
-            ropaColor: Number.isSafeInteger(datos.ropaColor) ? datos.ropaColor : 0x353c3d,
-            personaje: typeof datos.personaje === 'string' ? datos.personaje : 'Marco',
-            posicion: {
-                x: numeroFinito(posicion && posicion.x, 8.15, -2000, 2000),
-                y: numeroFinito(posicion && posicion.y, 0, -100, 500),
-                z: numeroFinito(posicion && posicion.z, 8.15, -2000, 2000)
-            },
-            arma: typeof datos.arma === 'string' ? datos.arma : 'Puños',
-            idPartida: typeof datos.idPartida === 'string' && datos.idPartida
-                ? datos.idPartida
-                : (typeof idFallback === 'string' ? idFallback : null)
-        };
-    }
-}
 
 // ============================================================
 // AUDIO ENGINE MEJORADO
@@ -1477,96 +1389,6 @@ class AudioEngine {
         if (!this.ctx) return;
         const freq = 80 + speed * 2;
         this.playTone(freq, 0.1, 'sawtooth', 0.02);
-    }
-}
-
-// ============================================================
-// SISTEMA DE GUARDADO
-// ============================================================
-class SistemaGuardado {
-    constructor() {
-        this.db = null;
-        this.DB_NAME = 'ViceCityNextGenDB';
-        this.DB_VERSION = 3;
-        this.STORE_NAME = 'partidas';
-        this.SAVE_VERSION = 1;
-    }
-    async iniciar() {
-        return new Promise((resolve, reject) => {
-            if (!('indexedDB' in window) || !window.indexedDB) {
-                reject(new Error('IndexedDB no está disponible'));
-                return;
-            }
-            const request = indexedDB.open(this.DB_NAME, this.DB_VERSION);
-            request.onupgradeneeded = (event) => {
-                const db = event.target.result;
-                if (!db.objectStoreNames.contains(this.STORE_NAME)) {
-                    db.createObjectStore(this.STORE_NAME, { keyPath: 'id' });
-                }
-            };
-            request.onsuccess = (event) => { this.db = event.target.result; resolve(); };
-            request.onerror = (event) => reject(event.target.error);
-        });
-    }
-    async guardar(id, datos) {
-        return new Promise((resolve, reject) => {
-            if (!this.db) { resolve(false); return; }
-            if (!id || typeof id !== 'string') { resolve(false); return; }
-            if (!datos || typeof datos !== 'object') { resolve(false); return; }
-            const tx = this.db.transaction([this.STORE_NAME], 'readwrite');
-            const store = tx.objectStore(this.STORE_NAME);
-            const registro = {
-                id,
-                datos,
-                fecha: new Date().toISOString(),
-                schemaVersion: this.SAVE_VERSION
-            };
-            const req = store.put(registro);
-            req.onsuccess = () => resolve(true);
-            req.onerror = () => reject(req.error);
-            tx.onerror = () => reject(tx.error);
-        });
-    }
-    async cargar(id) {
-        return new Promise((resolve) => {
-            if (!this.db) { resolve(null); return; }
-            if (!id || typeof id !== 'string') { resolve(null); return; }
-            const tx = this.db.transaction([this.STORE_NAME], 'readonly');
-            const req = tx.objectStore(this.STORE_NAME).get(id);
-            req.onsuccess = () => {
-                if (!req.result) { resolve(null); return; }
-                resolve(this.migrar(req.result));
-            };
-            req.onerror = () => resolve(null);
-        });
-    }
-    migrar(registro) {
-        const datos = registro && registro.datos ? registro.datos : registro;
-        if (!datos || typeof datos !== 'object' || Array.isArray(datos)) return null;
-        return { ...datos, idPartida: registro && registro.id ? registro.id : datos.idPartida };
-    }
-    async obtenerTodas() {
-        return new Promise((resolve) => {
-            if (!this.db) {
-                resolve([]);
-                return;
-            }
-            const tx = this.db.transaction([this.STORE_NAME], 'readonly');
-            const req = tx.objectStore(this.STORE_NAME).getAll();
-            req.onsuccess = () => resolve(req.result || []);
-            req.onerror = () => resolve([]);
-        });
-    }
-    async borrar(id) {
-        return new Promise((resolve) => {
-            if (!this.db) {
-                resolve(false);
-                return;
-            }
-            const tx = this.db.transaction([this.STORE_NAME], 'readwrite');
-            tx.objectStore(this.STORE_NAME).delete(id);
-            tx.oncomplete = () => resolve(true);
-        });
     }
 }
 
@@ -6288,7 +6110,7 @@ class Juego {
         }, this.eventos);
         this.canvas = document.getElementById('game-canvas');
         this.audio = new AudioEngine();
-        this.guardado = new SistemaGuardado();
+        this.guardado = new SaveSystem();
         this.ui = new UIManager();
         this.input = new InputManager();
         this.policia = new SistemaPolicia(this.eventos);

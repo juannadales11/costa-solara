@@ -25,6 +25,9 @@ REQUIRED_FILES = (
     "assets/pbr/concrete-2k/roughness.jpg",
     "vendor/three/build/three.module.js",
     "vendor/three/LICENSE",
+    "src/core/EventBus.js",
+    "src/core/GameState.js",
+    "src/systems/SaveSystem.js",
 )
 
 
@@ -75,7 +78,13 @@ def check_javascript_syntax():
             module_path = Path(directory) / f"module-{index}.mjs"
             module_path.write_text(source, encoding="utf-8")
             subprocess.run([node, "--check", str(module_path)], cwd=ROOT, check=True)
-    print(f"OK: syntax of {len(modules)} inline JavaScript module(s)")
+        module_count = len(modules)
+        for index, source_path in enumerate(sorted((ROOT / "src").rglob("*.js"))):
+            module_path = Path(directory) / f"src-module-{index}.mjs"
+            module_path.write_text(source_path.read_text(encoding="utf-8"), encoding="utf-8")
+            subprocess.run([node, "--check", str(module_path)], cwd=ROOT, check=True)
+            module_count += 1
+    print(f"OK: syntax of {len(modules)} inline and {module_count - len(modules)} src JavaScript module(s)")
 
 
 def check_asset_headers():
@@ -108,6 +117,11 @@ def check_asset_headers():
 
 def check_phase_one_contracts():
     html = (ROOT / "index.html").read_text(encoding="utf-8")
+    src_text = "\n".join(
+        path.read_text(encoding="utf-8")
+        for path in sorted((ROOT / "src").rglob("*.js"))
+    )
+    stability_text = html + "\n" + src_text
     required_contracts = (
         ("SAVE_VERSION", "No existe versionado de partidas"),
         ("GameState.normalizarPartida", "No existe normalización de partidas"),
@@ -115,7 +129,7 @@ def check_phase_one_contracts():
         ("Math.abs(vehiculo.velocidad) > 2.5", "No se bloquea la salida de vehículos en movimiento"),
         ("No hay una partida activa para guardar", "No se protege el guardado sin partida activa"),
     )
-    missing = [message for contract, message in required_contracts if contract not in html]
+    missing = [message for contract, message in required_contracts if contract not in stability_text]
     require(not missing, "Phase 1 contract failure: " + "; ".join(missing))
     print("OK: phase 1 stability contracts")
 

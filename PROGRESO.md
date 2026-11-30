@@ -133,3 +133,20 @@ Pendiente:
 - Auditoria visual y pruebas de navegador con WebGL.
 - Separar la arquitectura en modulos sin reescribir funcionalidad.
 - Completar colisiones dinámicas, migraciones y pruebas automatizadas de la interfaz.
+
+## Fase 2 — refactorización modular inicial
+
+- Extraidos `EventBus`, `GameState` y `SaveSystem` fuera de `index.html`.
+- Añadida estructura base `src/core/` y `src/systems/`.
+- `index.html` importa los módulos locales y ya no define las tres clases duplicadas.
+- La comprobación de proyecto valida sintaxis de los módulos extraídos.
+- Conservada la compatibilidad de guardados, pausas y salida segura implementadas en la Fase 1.
+
+Validación:
+- `python3 scripts/check_project.py`: pasa.
+- Validación visual pendiente: Chromium terminó sin contexto gráfico disponible durante el arranque.
+
+Pendiente:
+- Extraer progresivamente `Mundo`, `Jugador`, `Vehiculo`, `UIManager` y sistemas adicionales.
+- Añadir pruebas unitarias ejecutables para estado y guardado.
+- Continuar con perfiles gráficos, dinámicos y monitorización de rendimiento.
