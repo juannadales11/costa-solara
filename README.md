@@ -48,4 +48,4 @@ python3 scripts/check_project.py
 
 Consulta [CONTRIBUTING.md](CONTRIBUTING.md) para el flujo de ramas, revisiones y aportacion de recursos. Las solicitudes de cambio pasan por GitHub Actions y comprueban la sintaxis JavaScript/Python y la integridad de los recursos principales. No se requiere Git LFS para los archivos actuales.
 
-La visibilidad acordada para el repositorio es privada. No subas claves, archivos `.env`, partidas locales ni perfiles del navegador.
+El repositorio es publico. No subas claves, archivos `.env`, partidas locales ni perfiles del navegador.

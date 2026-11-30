@@ -3911,6 +3911,8 @@ class Jugador {
         
         this.group.position.set(8.15, 0, 0);
         this.scene.add(this.group);
+        this.modeloRealista = null;
+        this.cargarModeloRealista();
         
         this.velocidad = 4.8;
         this.velocidadCorrer = 8.5;
@@ -4025,10 +4027,56 @@ class Jugador {
         this.cambiarAnimacion('quieto');
     }
 
+    async cargarModeloRealista() {
+        try {
+            const gltf = await new GLTFLoader().loadAsync('./assets/models/soldier.glb');
+            const modelo = gltf.scene;
+            modelo.updateMatrixWorld(true);
+            const limites = new THREE.Box3().setFromObject(modelo);
+            const tamano = limites.getSize(new THREE.Vector3());
+            const centro = limites.getCenter(new THREE.Vector3());
+            if (!Number.isFinite(tamano.y) || tamano.y <= 0) throw new Error('Escala inválida en Soldier.glb');
+            modelo.scale.setScalar(2.45 / tamano.y);
+            modelo.position.set(-centro.x * (2.45 / tamano.y), -limites.min.y * (2.45 / tamano.y), -centro.z * (2.45 / tamano.y));
+            modelo.traverse(objeto => {
+                if (objeto.isMesh) {
+                    objeto.castShadow = true;
+                    objeto.receiveShadow = true;
+                }
+            });
+
+            const grupoAnterior = this.group;
+            const posicion = grupoAnterior.position.clone();
+            const rotacion = grupoAnterior.rotation.clone();
+            this.scene.remove(grupoAnterior);
+            this.group = modelo;
+            this.group.position.copy(posicion);
+            this.group.rotation.copy(rotacion);
+            this.scene.add(this.group);
+
+            const clips = new Map(gltf.animations.map(animacion => [animacion.name.toLowerCase(), animacion]));
+            this.animaciones = new Map([
+                ['quieto', clips.get('idle')],
+                ['caminar', clips.get('walk')],
+                ['correr', clips.get('run')]
+            ].filter(([, clip]) => Boolean(clip)));
+            this.mixer = new THREE.AnimationMixer(this.group);
+            this.accionAnimacion = null;
+            this.animacionActual = null;
+            this.modeloRealista = true;
+            this.cambiarAnimacion('quieto');
+        } catch (error) {
+            console.warn('No se pudo cargar Soldier CC0; se conserva el personaje procedural.', error);
+        }
+    }
+
     cambiarAnimacion(nombre) {
         if (this.animacionActual === nombre) return;
         const clip = this.animaciones.get(nombre);
-        if (!clip) throw new Error(`No existe la animación procedural "${nombre}".`);
+        if (!clip) {
+            if (this.modeloRealista) return;
+            throw new Error(`No existe la animación procedural "${nombre}".`);
+        }
         if (this.accionAnimacion) this.accionAnimacion.fadeOut(0.16);
         const accion = this.mixer.clipAction(clip);
         accion.reset();
@@ -4266,6 +4314,10 @@ class Jugador {
     }
 
     cambiarRopa(color) {
+        if (this.modeloRealista) {
+            this.ropaColor = color;
+            return;
+        }
         const modelo = crearHumano({
             piel: 0xc98e6b,
             pelo: 0x292521,
@@ -5051,6 +5103,10 @@ class Peaton {
         this.brazoDer = modelo.brazoDer;
         this.group.position.set(x, 0, z);
         this.scene.add(this.group);
+        this.modeloRealista = null;
+        this.mixerPeaton = null;
+        this.accionPeaton = null;
+        this.cargarModeloRealista();
         
         this.estado = 'paseando';
         this.ejeRuta = ejeRuta;
@@ -5064,6 +5120,43 @@ class Peaton {
         this.tiempoCambio = Math.random() * 10;
         this.vida = 100;
         this.vivo = true;
+    }
+
+    async cargarModeloRealista() {
+        try {
+            const gltf = await new GLTFLoader().loadAsync('./assets/models/soldier.glb');
+            const modelo = gltf.scene.clone(true);
+            modelo.updateMatrixWorld(true);
+            const limites = new THREE.Box3().setFromObject(modelo);
+            const tamano = limites.getSize(new THREE.Vector3());
+            const centro = limites.getCenter(new THREE.Vector3());
+            if (!Number.isFinite(tamano.y) || tamano.y <= 0) throw new Error('Escala inválida en Soldier.glb');
+            modelo.scale.setScalar(2.45 / tamano.y);
+            modelo.position.set(-centro.x * (2.45 / tamano.y), -limites.min.y * (2.45 / tamano.y), -centro.z * (2.45 / tamano.y));
+            modelo.traverse(objeto => {
+                if (objeto.isMesh) {
+                    objeto.castShadow = true;
+                    objeto.receiveShadow = true;
+                }
+            });
+            const posicion = this.group.position.clone();
+            const rotacion = this.group.rotation.clone();
+            this.scene.remove(this.group);
+            this.group = modelo;
+            this.group.position.copy(posicion);
+            this.group.rotation.copy(rotacion);
+            this.scene.add(this.group);
+            const clip = gltf.animations.find(animacion => animacion.name === 'Walk');
+            this.mixerPeaton = new THREE.AnimationMixer(this.group);
+            if (clip) {
+                this.accionPeaton = this.mixerPeaton.clipAction(clip);
+                this.accionPeaton.setLoop(THREE.LoopRepeat, Infinity);
+                this.accionPeaton.play();
+            }
+            this.modeloRealista = true;
+        } catch (error) {
+            console.warn('No se pudo cargar Soldier CC0 para peatones; se conserva el modelo procedural.', error);
+        }
     }
     
     recibirDaño(daño) {
@@ -5122,7 +5215,11 @@ class Peaton {
         }
         
         this.group.rotation.y = Math.atan2(this.direccion.x, this.direccion.z);
-        
+
+        if (this.modeloRealista && this.mixerPeaton) {
+            this.mixerPeaton.update(delta);
+            return;
+        }
         const t = Date.now() * 0.008 * vel;
         this.p1.rotation.x = Math.sin(t) * 0.5;
         this.p2.rotation.x = -Math.sin(t) * 0.5;

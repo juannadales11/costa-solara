@@ -27,3 +27,34 @@ Environment map
 The Poly Haven assets are CC0: https://polyhaven.com/license
 The ambientCG assets are CC0 1.0 Universal:
 https://creativecommons.org/publicdomain/zero/1.0/
+
+Animated characters
+- Soldier (option principal) - Tomas Laulhe / Quaternius, with modifications by Don McCurdy.
+  Official Three.js example: https://threejs.org/examples/webgl_animation_skinning_morph.html
+  Official model download: https://threejs.org/examples/models/gltf/Soldier.glb
+  License: CC0, confirmed in the official example page.
+  Free, GLB, approximately 11,094 triangles after optimization, 741 KiB,
+  Idle/Walk/Run/TPose animations. File: assets/models/soldier.glb
+- Xbot (alternative) - supplied in the official Three.js repository.
+  Official model page: https://github.com/mrdoob/three.js/blob/dev/examples/models/gltf/Xbot.glb
+  Official model download: https://threejs.org/examples/models/gltf/Xbot.glb
+  License: not separately identified on the model page; repository license is MIT but this does not by
+  itself prove that the model asset is CC0 or public domain. Treat it as pending verification.
+  Free to obtain from the Three.js example repository; use only after explicit asset licensing is verified.
+  GLB, approximately 44,962 triangles after optimization, 1.3 MiB, walk/run/idle clips.
+  File: assets/models/xbot.glb
+
+Provisional/original web geometry
+- The drivable car, traffic cars, buildings, road, sidewalks, street lights and palm trees in index.html
+  are procedural geometry authored for this project. Their polygon counts and licenses are original to
+  the project; they do not contain a real-world vehicle brand or copied game artwork.
+
+Additional resources still requiring a checked download and explicit license
+- Palm 3D model: not yet added. A real palm should come from a CC0 catalogue only after the exact
+  download is inspected and the resulting GLB is validated.
+- Street light model: pending. The existing Poly Haven model closest to an industrial light is
+  Industrial Pipe Lamp (CC0): https://polyhaven.com/a/industrial_pipe_lamp
+- Urban building model: pending. Poly Haven's Modular Urban Apartments Facade is CC0:
+  https://polyhaven.com/a/modular_urban_apartments_facade
+- Freesound ambience: pending. No third-party sound URL or author/license is claimed until the exact
+  Freesound page and downloadable file metadata are checked.

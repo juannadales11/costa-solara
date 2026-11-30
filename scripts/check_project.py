@@ -16,6 +16,7 @@ REQUIRED_FILES = (
     "index.html",
     "ViceCity",
     "assets/models/modular_street_seating.glb",
+    "assets/models/soldier.glb",
     "assets/hdri/kloofendal_2k.hdr",
     "assets/pbr/asphalt-2k/color.jpg",
     "assets/pbr/asphalt-2k/normalgl.jpg",
