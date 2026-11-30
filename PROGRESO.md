@@ -163,9 +163,11 @@ Pendiente:
 
 - Añadidos perfiles bajo, medio, alto y ultra con ratio de resolución, sombra y bloom configurables.
 - El adaptador histórico ajusta perfiles por medias de FPS y evita cambios constantes.
-- La tecla `P` permite seleccionar manualmente el siguiente perfil.
+- La tecla `P` recorre automático, bajo, medio, alto y ultra.
+- La preferencia gráfica manual se persiste en `localStorage`; el modo automático se puede volver a activar.
 - El estado actual se muestra en el contador de calidad.
+- El lector rechaza valores de perfil desconocidos antes de aplicarlos.
 
 Validación pendiente:
 - Prueba visual de los perfiles con WebGL habilitado.
-- Persistencia del perfil seleccionado y configuración desde menú.
+- Acceso a los perfiles desde un menú gráfico, además del atajo.

@@ -129,7 +129,10 @@ def check_phase_one_contracts():
         ("Math.abs(vehiculo.velocidad) > 2.5", "No se bloquea la salida de vehículos en movimiento"),
         ("No hay una partida activa para guardar", "No se protege el guardado sin partida activa"),
         ("PERFILES_GRAFICOS", "No existen perfiles gráficos"),
+        ("costa-solara.graphics-profile", "No se define la clave de preferencia gráfica"),
         ("establecerPerfilGrafico", "No se puede seleccionar un perfil gráfico"),
+        ("localStorage.setItem(CLAVE_PREFERENCIA_GRAFICA", "No se persiste el perfil gráfico"),
+        ("'auto', 'bajo', 'medio', 'alto', 'ultra'", "Falta el perfil adaptativo en el selector"),
     )
     missing = [message for contract, message in required_contracts if contract not in stability_text]
     require(not missing, "Phase 1 contract failure: " + "; ".join(missing))

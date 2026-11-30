@@ -1223,6 +1223,9 @@ const PERFILES_GRAFICOS = Object.freeze({
     alto: Object.freeze({ pixelRatio: 1, sombra: 1536, bloom: 0.14 }),
     ultra: Object.freeze({ pixelRatio: 1.5, sombra: 2048, bloom: 0.16 })
 });
+const CLAVE_PREFERENCIA_GRAFICA = 'costa-solara.graphics-profile';
+const esPerfilGrafico = nivel =>
+    Object.prototype.hasOwnProperty.call(PERFILES_GRAFICOS, nivel);
 
 // ============================================================
 // UTILIDADES
@@ -1419,8 +1422,9 @@ class Mundo {
             alpha: false
         });
         this.renderer.setSize(window.innerWidth, window.innerHeight);
-        this.nivelCalidad = 'alto';
-        this.perfilManual = false;
+        const preferenciaGrafica = this.leerPreferenciaGrafica();
+        this.nivelCalidad = esPerfilGrafico(preferenciaGrafica) ? preferenciaGrafica : 'alto';
+        this.perfilManual = this.nivelCalidad !== 'alto' || preferenciaGrafica === 'alto';
         this.historialFPS = [];
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1));
         this.renderer.shadowMap.enabled = true;
@@ -1482,6 +1486,8 @@ class Mundo {
         });
         
         window.addEventListener('resize', () => this.onResize());
+        if (this.perfilManual) this.aplicarNivelCalidad(this.nivelCalidad);
+        else this.actualizarEtiquetaPerfil();
     }
 
     async cargarMobiliarioUrbano() {
@@ -3294,37 +3300,74 @@ class Mundo {
     }
 
     aplicarNivelCalidad(nivel) {
-        if (!PERFILES_GRAFICOS[nivel]) return;
-        if (nivel === this.nivelCalidad) return;
+        if (!esPerfilGrafico(nivel)) return;
+        const cambio = nivel !== this.nivelCalidad;
         this.nivelCalidad = nivel;
-        const perfil = PERFILES_GRAFICOS[nivel];
+        if (cambio) {
+            const perfil = PERFILES_GRAFICOS[nivel];
+            this.renderer.setPixelRatio(
+                Math.min(perfil.pixelRatio, window.devicePixelRatio || 1)
+            );
+            this.renderer.shadowMap.type = nivel === 'bajo'
+                ? THREE.BasicShadowMap
+                : THREE.PCFSoftShadowMap;
+            this.bloomPass.strength = perfil.bloom;
+            this.luzSol.shadow.mapSize.set(perfil.sombra, perfil.sombra);
 
-        this.renderer.setPixelRatio(
-            Math.min(perfil.pixelRatio, window.devicePixelRatio || 1)
-        );
-        this.renderer.shadowMap.type = nivel === 'bajo'
-            ? THREE.BasicShadowMap
-            : THREE.PCFSoftShadowMap;
-        this.bloomPass.strength = perfil.bloom;
-        this.luzSol.shadow.mapSize.set(perfil.sombra, perfil.sombra);
-
-        if (this.luzSol.shadow.map) {
-            this.luzSol.shadow.map.dispose();
-            this.luzSol.shadow.map = null;
+            if (this.luzSol.shadow.map) {
+                this.luzSol.shadow.map.dispose();
+                this.luzSol.shadow.map = null;
+            }
+            this.renderer.shadowMap.needsUpdate = true;
+            this.onResize();
         }
-        this.renderer.shadowMap.needsUpdate = true;
-        this.onResize();
+        this.actualizarEtiquetaPerfil();
+    }
+
+    leerPreferenciaGrafica() {
+        try {
+            const preferencia = localStorage.getItem(CLAVE_PREFERENCIA_GRAFICA);
+            return preferencia === 'auto' || esPerfilGrafico(preferencia)
+                ? preferencia
+                : 'auto';
+        } catch (error) {
+            console.error('No se pudo leer la preferencia gráfica:', error);
+            return 'auto';
+        }
+    }
+
+    guardarPreferenciaGrafica(preferencia) {
+        try {
+            localStorage.setItem(CLAVE_PREFERENCIA_GRAFICA, preferencia);
+        } catch (error) {
+            console.error('No se pudo guardar la preferencia gráfica:', error);
+            Utils.mostrarMensaje('No se pudo guardar el perfil gráfico en este navegador', 'error');
+        }
+    }
+
+    actualizarEtiquetaPerfil() {
         const etiqueta = document.getElementById('perfil-calidad');
         if (etiqueta) {
             const sufijo = this.perfilManual ? '' : ' · adaptativo';
+            const nivel = this.nivelCalidad;
             etiqueta.textContent = nivel.charAt(0).toUpperCase() + nivel.slice(1) + sufijo;
         }
     }
 
     establecerPerfilGrafico(nivel) {
-        this.perfilManual = true;
-        this.aplicarNivelCalidad(nivel);
-        Utils.mostrarMensaje(`Perfil gráfico: ${nivel}`, 'info');
+        if (nivel !== 'auto' && !esPerfilGrafico(nivel)) {
+            console.error(`Perfil gráfico no reconocido: ${nivel}`);
+            return;
+        }
+        this.perfilManual = nivel !== 'auto';
+        this.historialFPS = [];
+        if (this.perfilManual) this.aplicarNivelCalidad(nivel);
+        else this.actualizarEtiquetaPerfil();
+        this.guardarPreferenciaGrafica(nivel);
+        Utils.mostrarMensaje(
+            nivel === 'auto' ? 'Perfil gráfico: automático' : `Perfil gráfico: ${nivel}`,
+            'info'
+        );
     }
 
     adaptarCalidad(fps) {
@@ -6401,8 +6444,9 @@ class Juego {
                 Utils.mostrarMensaje(this.mundo.tormenta ? 'Tormenta acercándose' : 'Tormenta despejada', 'info');
             }
             if (e.code === 'KeyP' && this.estaJugando && !e.repeat) {
-                const perfiles = ['bajo', 'medio', 'alto', 'ultra'];
-                const indice = perfiles.indexOf(this.mundo.nivelCalidad);
+                const perfiles = ['auto', 'bajo', 'medio', 'alto', 'ultra'];
+                const actual = this.mundo.perfilManual ? this.mundo.nivelCalidad : 'auto';
+                const indice = perfiles.indexOf(actual);
                 this.mundo.establecerPerfilGrafico(perfiles[(indice + 1) % perfiles.length]);
             }
             
