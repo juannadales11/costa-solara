@@ -150,3 +150,22 @@ Pendiente:
 - Extraer progresivamente `Mundo`, `Jugador`, `Vehiculo`, `UIManager` y sistemas adicionales.
 - Añadir pruebas unitarias ejecutables para estado y guardado.
 - Continuar con perfiles gráficos, dinámicos y monitorización de rendimiento.
+
+## Colaboración compartida
+
+- Añadidas instrucciones globales para Copilot en `.github/copilot-instructions.md`.
+- CONTRIBUTING documenta el handoff mediante issues y pull requests.
+- Copilot puede seguir el flujo de ramas, validación y revisión compartido.
+- La integración automática en GitHub requiere que el administrador habilite Copilot coding agent y el push
+  remoto necesita credenciales HTTPS o SSH. Esta sesión no dispone de credenciales GitHub ni de GitHub CLI.
+
+## Fase 3 — perfiles gráficos iniciales
+
+- Añadidos perfiles bajo, medio, alto y ultra con ratio de resolución, sombra y bloom configurables.
+- El adaptador histórico ajusta perfiles por medias de FPS y evita cambios constantes.
+- La tecla `P` permite seleccionar manualmente el siguiente perfil.
+- El estado actual se muestra en el contador de calidad.
+
+Validación pendiente:
+- Prueba visual de los perfiles con WebGL habilitado.
+- Persistencia del perfil seleccionado y configuración desde menú.

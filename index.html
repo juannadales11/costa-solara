@@ -933,7 +933,7 @@ body {
         <div>Motor: Three.js</div>
         <div>Modo: Mundo abierto</div>
         <div>CPU: Ryzen 3 4350G · 8 núcleos</div>
-        <div>GPU: Radeon Graphics · Perfil: <span id="perfil-calidad">Equilibrado</span></div>
+        <div>GPU: Radeon Graphics · Perfil: <span id="perfil-calidad">Alto · adaptativo</span></div>
         <div>RAM: 16 GiB · Ubuntu 24.04 X11</div>
         <div>Draw Calls: <span id="draw-calls">0</span></div>
         <div>Triángulos: <span id="triangulos">0</span></div>
@@ -1217,6 +1217,13 @@ const TIPOS_ESTABLECIMIENTO_CON_INTERIOR = new Set([
     'alimentacion', 'tiendaPesca'
 ]);
 
+const PERFILES_GRAFICOS = Object.freeze({
+    bajo: Object.freeze({ pixelRatio: 0.75, sombra: 1024, bloom: 0.08 }),
+    medio: Object.freeze({ pixelRatio: 0.85, sombra: 1024, bloom: 0.11 }),
+    alto: Object.freeze({ pixelRatio: 1, sombra: 1536, bloom: 0.14 }),
+    ultra: Object.freeze({ pixelRatio: 1.5, sombra: 2048, bloom: 0.16 })
+});
+
 // ============================================================
 // UTILIDADES
 // ============================================================
@@ -1412,7 +1419,9 @@ class Mundo {
             alpha: false
         });
         this.renderer.setSize(window.innerWidth, window.innerHeight);
-        this.nivelCalidad = 'equilibrado';
+        this.nivelCalidad = 'alto';
+        this.perfilManual = false;
+        this.historialFPS = [];
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1));
         this.renderer.shadowMap.enabled = true;
         this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -3285,20 +3294,19 @@ class Mundo {
     }
 
     aplicarNivelCalidad(nivel) {
+        if (!PERFILES_GRAFICOS[nivel]) return;
         if (nivel === this.nivelCalidad) return;
         this.nivelCalidad = nivel;
+        const perfil = PERFILES_GRAFICOS[nivel];
 
-        if (nivel === 'ahorro') {
-            this.renderer.setPixelRatio(0.85);
-            this.renderer.shadowMap.type = THREE.BasicShadowMap;
-            this.bloomPass.strength = 0.09;
-            this.luzSol.shadow.mapSize.set(1024, 1024);
-        } else {
-            this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1));
-            this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            this.bloomPass.strength = 0.14;
-            this.luzSol.shadow.mapSize.set(1536, 1536);
-        }
+        this.renderer.setPixelRatio(
+            Math.min(perfil.pixelRatio, window.devicePixelRatio || 1)
+        );
+        this.renderer.shadowMap.type = nivel === 'bajo'
+            ? THREE.BasicShadowMap
+            : THREE.PCFSoftShadowMap;
+        this.bloomPass.strength = perfil.bloom;
+        this.luzSol.shadow.mapSize.set(perfil.sombra, perfil.sombra);
 
         if (this.luzSol.shadow.map) {
             this.luzSol.shadow.map.dispose();
@@ -3307,13 +3315,36 @@ class Mundo {
         this.renderer.shadowMap.needsUpdate = true;
         this.onResize();
         const etiqueta = document.getElementById('perfil-calidad');
-        if (etiqueta) etiqueta.textContent = nivel === 'ahorro' ? 'Ahorro adaptativo' : 'Equilibrado';
+        if (etiqueta) {
+            const sufijo = this.perfilManual ? '' : ' · adaptativo';
+            etiqueta.textContent = nivel.charAt(0).toUpperCase() + nivel.slice(1) + sufijo;
+        }
+    }
+
+    establecerPerfilGrafico(nivel) {
+        this.perfilManual = true;
+        this.aplicarNivelCalidad(nivel);
+        Utils.mostrarMensaje(`Perfil gráfico: ${nivel}`, 'info');
     }
 
     adaptarCalidad(fps) {
-        if (typeof fps !== 'number') return;
-        if (fps < 42) this.aplicarNivelCalidad('ahorro');
-        else if (fps >= 58) this.aplicarNivelCalidad('equilibrado');
+        if (typeof fps !== 'number' || !Number.isFinite(fps) || this.perfilManual) return;
+        this.historialFPS.push(fps);
+        if (this.historialFPS.length > 6) this.historialFPS.shift();
+        if (this.historialFPS.length < 3) return;
+
+        const media = this.historialFPS.reduce((sum, valor) => sum + valor, 0)
+            / this.historialFPS.length;
+        const orden = ['bajo', 'medio', 'alto', 'ultra'];
+        const indiceActual = orden.indexOf(this.nivelCalidad);
+
+        if (media < 35 && indiceActual > 0) {
+            this.aplicarNivelCalidad(orden[indiceActual - 1]);
+            this.historialFPS = [];
+        } else if (media >= 58 && indiceActual < orden.length - 1) {
+            this.aplicarNivelCalidad(orden[indiceActual + 1]);
+            this.historialFPS = [];
+        }
     }
     
     onResize() {
@@ -6233,7 +6264,7 @@ class Juego {
         document.getElementById('btn-nueva').onclick = () => { this.audio.init(); this.mostrarSeleccionPersonaje(); };
         document.getElementById('btn-cargar').onclick = () => { this.audio.init(); this.mostrarPartidas(); };
         document.getElementById('btn-controles').onclick = () => {
-            Utils.mostrarMensaje('WASD: Mover/navegar · SHIFT: Correr · CTRL: Agacharse · ESPACIO: Saltar · Mando: stick izq. mover/conducir, stick dcho. cámara, A saltar, B agacharse, L3 correr · F: Vehículo · E: Interactuar/comprar/pescar · R: Radio · X: Recargar · L: Cambiar clima · M: Mapa · Clic derecho: Apuntar/cámara · Rueda: Zoom · Clic izquierdo: Disparar · 1-6: Armas · ESC: Pausa', 'info');
+            Utils.mostrarMensaje('WASD: Mover/navegar · SHIFT: Correr · CTRL: Agacharse · ESPACIO: Saltar · Mando: stick izq. mover/conducir, stick dcho. cámara, A saltar, B agacharse, L3 correr · F: Vehículo · E: Interactuar/comprar/pescar · R: Radio · X: Recargar · L: Cambiar clima · P: Perfil gráfico · M: Mapa · Clic derecho: Apuntar/cámara · Rueda: Zoom · Clic izquierdo: Disparar · 1-6: Armas · ESC: Pausa', 'info');
         };
         document.getElementById('btn-creditos').onclick = () => {
             Utils.mostrarMensaje('COSTA SOLARA · 2026', 'info');
@@ -6368,6 +6399,11 @@ class Juego {
                 if (e.repeat) return;
                 this.mundo.cambiarClima(this.mundo.clima === 'tormenta' ? 'despejado' : 'tormenta');
                 Utils.mostrarMensaje(this.mundo.tormenta ? 'Tormenta acercándose' : 'Tormenta despejada', 'info');
+            }
+            if (e.code === 'KeyP' && this.estaJugando && !e.repeat) {
+                const perfiles = ['bajo', 'medio', 'alto', 'ultra'];
+                const indice = perfiles.indexOf(this.mundo.nivelCalidad);
+                this.mundo.establecerPerfilGrafico(perfiles[(indice + 1) % perfiles.length]);
             }
             
             // Selección de armas con teclas 1-6

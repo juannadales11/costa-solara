@@ -128,6 +128,8 @@ def check_phase_one_contracts():
         ("if (!this.estaJugando)", "El bucle no se detiene al pausar"),
         ("Math.abs(vehiculo.velocidad) > 2.5", "No se bloquea la salida de vehículos en movimiento"),
         ("No hay una partida activa para guardar", "No se protege el guardado sin partida activa"),
+        ("PERFILES_GRAFICOS", "No existen perfiles gráficos"),
+        ("establecerPerfilGrafico", "No se puede seleccionar un perfil gráfico"),
     )
     missing = [message for contract, message in required_contracts if contract not in stability_text]
     require(not missing, "Phase 1 contract failure: " + "; ".join(missing))
