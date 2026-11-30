@@ -106,11 +106,26 @@ def check_asset_headers():
     print("OK: GLB, HDRI, and PBR texture headers")
 
 
+def check_phase_one_contracts():
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    required_contracts = (
+        ("SAVE_VERSION", "No existe versionado de partidas"),
+        ("GameState.normalizarPartida", "No existe normalización de partidas"),
+        ("if (!this.estaJugando)", "El bucle no se detiene al pausar"),
+        ("Math.abs(vehiculo.velocidad) > 2.5", "No se bloquea la salida de vehículos en movimiento"),
+        ("No hay una partida activa para guardar", "No se protege el guardado sin partida activa"),
+    )
+    missing = [message for contract, message in required_contracts if contract not in html]
+    require(not missing, "Phase 1 contract failure: " + "; ".join(missing))
+    print("OK: phase 1 stability contracts")
+
+
 def main():
     check_file_inventory()
     check_python_syntax()
     check_javascript_syntax()
     check_asset_headers()
+    check_phase_one_contracts()
 
 
 if __name__ == "__main__":

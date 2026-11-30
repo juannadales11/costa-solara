@@ -116,3 +116,20 @@ Preparacion de colaboracion: se anadieron pautas de contribucion, plantillas de 
 ## Siguiente accion
 
 Validar la escena en Firefox con aceleracion WebGL y ajustar escala/posicion del mobiliario tras inspeccion visual. Despues, preparar un personaje externo riggeado solo si se obtiene una descarga y licencia verificables.
+
+## Fase 1 — estabilidad inicial
+
+- Creada rama de trabajo `feat/modernizacion-costa-solara`.
+- La pausa detiene el bucle activo de fisica, IA, clima, misiones y temporizadores de juego; el render y el contador de FPS siguen respondiendo.
+- Escape puede reanudar el menu de pausa desde la pantalla correctamente.
+- La salida de vehiculos exige que el coche esté detenido y busca un lado sin edificacion ni otro vehiculo cercano.
+- IndexedDB incorpora versionado del registro de partida y una migración compatible con registros legacy.
+- La carga normaliza campos, listas, numericos, colores y posición antes de restaurarlos.
+- Posiciones corruptas o fuera de límites usan valores seguros.
+- Guardado manual y automático comprueban el identificador y la confirmación de IndexedDB.
+- Añadida comprobación automatica de los contratos críticos de la fase 1.
+
+Pendiente:
+- Auditoria visual y pruebas de navegador con WebGL.
+- Separar la arquitectura en modulos sin reescribir funcionalidad.
+- Completar colisiones dinámicas, migraciones y pruebas automatizadas de la interfaz.
