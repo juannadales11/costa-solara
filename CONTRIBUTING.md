@@ -23,6 +23,23 @@ La comprobacion automatica valida la sintaxis del lanzador y del modulo JavaScri
 4. Ejecuta `python3 scripts/check_project.py` y prueba el juego en Firefox o Chromium cuando el cambio afecte a la experiencia.
 5. Abre un pull request hacia `main`, enlaza el issue y completa la lista de comprobacion. Espera a que CI pase y solicita revision antes de integrar.
 
+## Trabajar con Copilot compartido
+
+El repositorio incluye instrucciones compartidas en `.github/copilot-instructions.md`. Copilot las aplica al trabajar
+dentro del repositorio, en VS Code o como coding agent si el administrador ha habilitado esa capacidad en GitHub.
+
+Flujo recomendado:
+
+1. Crea o asigna un Issue con alcance concreto y criterios de aceptación.
+2. Asigna ese Issue a Copilot o menciona al coding agent desde el Issue o pull request habilitado.
+3. Copilot debe trabajar en una rama separada, no sobre `main`, y mantener el Issue actualizado.
+4. Todo colaborador revisa el diff y puede continuar desde la misma rama antes de abrir el PR.
+5. CI y revisión humana siguen siendo obligatorias; Copilot no integra cambios ni hace merge automático.
+
+No basta con escribir una instrucción: la organización debe habilitar Copilot coding agent para el repositorio
+y conceder permisos de Issues/Pull Requests. El push desde agentes locales seguirá necesitando autenticación Git
+HTTPS o SSH.
+
 Mensajes de commit recomendados: `feat:`, `fix:`, `docs:`, `assets:`, `test:` o `refactor:`.
 
 ## Modelos, texturas y audio
